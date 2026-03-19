@@ -710,17 +710,28 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }
 
-  function showPage(page) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('page-' + page).classList.add('active');
-    event.target.classList.add('active');
-    if (page === 'admin') {
-      renderTable();
-      updateStats();
-      populateBrandFilter();
+ const ADMIN_PASSWORD = 'Nusava26!';
+let adminUnlocked = false;
+
+function showPage(page) {
+  if (page === 'admin' && !adminUnlocked) {
+    const attempt = prompt('Enter the admin password:');
+    if (attempt !== ADMIN_PASSWORD) {
+      alert('Incorrect password.');
+      return;
     }
+    adminUnlocked = true;
   }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.target.classList.add('active');
+  if (page === 'admin') {
+    renderTable();
+    updateStats();
+    populateBrandFilter();
+  }
+}
 
   function updateTotal() {
     const retainer = parseFloat(document.getElementById('f-retainer').value) || 0;
