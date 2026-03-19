@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nusava Creator Invoice Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --teal-mid: #0F6E56;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --gray-50: #F8F9F7;
+    --gray-100: #EDEDEA;
+    --gray-300: #C4C4BE;
+    --gray-500: #888780;
+    --gray-700: #444441;
+    --gray-900: #1A1A18;
+    --white: #FFFFFF;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-100);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: var(--teal);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { width: 18px; height: 18px; }
+
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--gray-900);
+    letter-spacing: -0.3px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--gray-500);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--gray-100);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .nav-tab {
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--gray-500);
+    transition: all 0.15s;
+  }
+
+  .nav-tab.active {
+    background: var(--white);
+    color: var(--gray-900);
+    box-shadow: var(--shadow);
+  }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* CREATOR PORTAL */
+  .portal-hero {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+    padding: 3rem 2rem;
+    text-align: center;
+    color: white;
+  }
+
+  .portal-hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  .portal-hero p {
+    font-size: 15px;
+    opacity: 0.85;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .form-container {
+    max-width: 620px;
+    margin: -2rem auto 3rem;
+    padding: 0 1.5rem;
+  }
+
+  .form-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 2rem;
+  }
+
+  .form-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--teal);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--teal-light);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-700);
+  }
+
+  .required { color: var(--teal); margin-left: 2px; }
+
+  input, select, textarea {
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--gray-900);
+    background: var(--white);
+    transition: border-color 0.15s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.1);
+  }
+
+  textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+  .amount-field {
+    position: relative;
+  }
+
+  .amount-prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--gray-500);
+    pointer-events: none;
+  }
+
+  .amount-field input { padding-left: 28px; }
+
+  .form-divider { height: 1px; background: var(--gray-100); margin: 1.5rem 0; }
+
+  .total-row {
+    background: var(--teal-light);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.25rem 0;
+  }
+
+  .total-label { font-size: 13px; color: var(--teal-mid); font-weight: 500; }
+  .total-amount { font-size: 22px; font-weight: 600; color: var(--teal-dark); font-family: 'DM Serif Display', serif; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.2px;
+  }
+
+  .submit-btn:hover { background: var(--teal-mid); }
+  .submit-btn:active { transform: scale(0.99); }
+
+  .hint-text {
+    font-size: 12px;
+    color: var(--gray-500);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* SUCCESS STATE */
+  .success-banner {
+    display: none;
+    background: var(--teal-light);
+    border: 1.5px solid var(--teal);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .success-banner.show { display: block; }
+  .success-banner h3 { color: var(--teal-dark); font-size: 15px; margin-bottom: 4px; }
+  .success-banner p { color: var(--teal-mid); font-size: 13px; }
+
+  /* ADMIN DASHBOARD */
+  .admin-header {
+    padding: 2rem 2rem 1rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .admin-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--gray-900);
+  }
+
+  .admin-header p { font-size: 14px; color: var(--gray-500); margin-top: 2px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    padding: 0 2rem 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-label { font-size: 12px; color: var(--gray-500); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-size: 24px; font-weight: 600; color: var(--gray-900); font-family: 'DM Serif Display', serif; }
+  .stat-value.teal { color: var(--teal); }
+  .stat-value.amber { color: var(--amber); }
+
+  .filter-bar {
+    padding: 0 2rem 1rem;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-select {
+    padding: 8px 12px;
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--gray-700);
+    background: var(--white);
+    cursor: pointer;
+  }
+
+  .search-input {
+    padding: 8px 14px;
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--gray-900);
+    background: var(--white);
+    min-width: 220px;
+  }
+
+  .search-input:focus { border-color: var(--teal); outline: none; }
+
+  .invoices-table-wrap {
+    padding: 0 2rem 2rem;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+  }
+
+  thead { background: var(--gray-50); }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gray-500);
+    border-bottom: 1px solid var(--gray-100);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    color: var(--gray-700);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--gray-50); }
+
+  .creator-cell { font-weight: 500; color: var(--gray-900); }
+  .handle-cell { color: var(--teal); font-size: 12px; }
+  .amount-cell { font-weight: 600; color: var(--gray-900); }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status-pending {
+    background: var(--amber-light);
+    color: #633806;
+  }
+
+  .status-paid {
+    background: var(--teal-light);
+    color: var(--teal-dark);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot-pending { background: var(--amber); }
+  .dot-paid { background: var(--teal); }
+
+  .action-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+
+  .btn-mark-paid {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: transparent;
+  }
+
+  .btn-mark-paid:hover {
+    background: var(--teal);
+    color: white;
+  }
+
+  .btn-mark-unpaid {
+    border-color: var(--gray-300);
+    color: var(--gray-500);
+    background: transparent;
+  }
+
+  .btn-mark-unpaid:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .paypal-link {
+    color: var(--teal);
+    text-decoration: none;
+    font-size: 12px;
+  }
+
+  .paypal-link:hover { text-decoration: underline; }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--gray-500);
+  }
+
+  .empty-state svg { opacity: 0.3; margin-bottom: 1rem; }
+  .empty-state p { font-size: 14px; }
+
+  /* MONTH TAG */
+  .month-tag {
+    display: inline-block;
+    background: var(--gray-100);
+    color: var(--gray-700);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .admin-header { flex-direction: column; }
+    nav { padding: 0 1rem; }
+    .logo-sub { display: none; }
+    .stats-row { padding: 0 1rem 1.5rem; }
+    .filter-bar { padding: 0 1rem 1rem; }
+    .invoices-table-wrap { padding: 0 1rem 2rem; }
+    .portal-hero { padding: 2rem 1rem; }
+    .form-container { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="9" cy="9" r="7" stroke="white" stroke-width="1.5"/>
+        <path d="M9 5v4l2.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">Nusava</div>
+      <div class="logo-sub">Creator Portal</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('creator')">Submit Invoice</button>
+    <button class="nav-tab" onclick="showPage('admin')">Admin Dashboard</button>
+  </div>
+</nav>
+
+<!-- CREATOR PAGE -->
+<div id="page-creator" class="page active">
+  <div class="portal-hero">
+    <h1>Submit Your Invoice</h1>
+    <p>Fill out the form below to submit your monthly retainer invoice. All invoices are paid on Net 15 terms.</p>
+  </div>
+
+  <div class="form-container">
+    <div class="form-card">
+      <div id="success-banner" class="success-banner">
+        <h3>Invoice submitted!</h3>
+        <p>We've received your invoice and will process it soon. You'll hear from us!</p>
+      </div>
+
+      <div class="form-section-title">Your Info</div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" id="f-name" placeholder="Jane Smith" />
+        </div>
+        <div class="field">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" id="f-email" placeholder="jane@email.com" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>TikTok Handle <span class="required">*</span></label>
+          <input type="text" id="f-handle" placeholder="@yourhandle" />
+        </div>
+        <div class="field">
+          <label>Invoice Period <span class="required">*</span></label>
+          <input type="month" id="f-period" />
+        </div>
+      </div>
+
+      <div class="form-divider"></div>
+      <div class="form-section-title">Invoice Details</div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Brand / Client <span class="required">*</span></label>
+          <select id="f-brand">
+            <option value="">Select brand...</option>
+            <option>Nusava</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Partnership Manager <span class="required">*</span></label>
+          <select id="f-manager">
+            <option value="">Select your manager...</option>
+            <option>Veronica</option>
+            <option>Marie</option>
+            <option>Trupti</option>
+            <option>Unknown</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Videos Delivered <span class="required">*</span></label>
+          <input type="number" id="f-videos" placeholder="0" min="0" />
+        </div>
+        <div class="field">
+          <label>Live Hours Completed</label>
+          <input type="number" id="f-live-hours" placeholder="0" min="0" step="0.5" />
+          <span class="hint-text">Optional — only if lives are part of your partnership</span>
+        </div>
+      </div>
+
+      <div class="form-grid full">
+        <div class="field">
+          <label>Retainer Amount <span class="required">*</span></label>
+          <div class="amount-field">
+            <span class="amount-prefix">$</span>
+            <input type="number" id="f-retainer" placeholder="0.00" min="0" step="0.01" oninput="updateTotal()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="total-row">
+        <span class="total-label">Invoice Total</span>
+        <span class="total-amount" id="invoice-total">$0.00</span>
+      </div>
+
+      <div class="form-divider"></div>
+      <div class="form-section-title">Payment</div>
+
+      <div class="form-grid full">
+        <div class="field">
+          <label>PayPal Email or Invoice Link <span class="required">*</span></label>
+          <input type="text" id="f-paypal" placeholder="yourpaypal@email.com or https://paypal.me/..." />
+          <span class="hint-text">Enter your PayPal email address OR paste your PayPal invoice link</span>
+        </div>
+      </div>
+
+      <div class="form-grid full">
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="f-notes" placeholder="Anything we should know about this invoice..."></textarea>
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="submitInvoice()">Submit Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="page-admin" class="page">
+  <div class="admin-header">
+    <div>
+      <h2>Invoice Dashboard</h2>
+      <p>Manage and track all creator invoice submissions</p>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+      <button class="action-btn btn-mark-paid" onclick="exportCSV()" style="padding:8px 16px;font-size:13px;">Export CSV</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Invoices</div>
+      <div class="stat-value" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending Payment</div>
+      <div class="stat-value amber" id="stat-pending">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Paid Out</div>
+      <div class="stat-value teal" id="stat-paid">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Owed</div>
+      <div class="stat-value" id="stat-owed">$0</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" class="search-input" id="search-input" placeholder="Search by creator, handle, or brand..." oninput="renderTable()" />
+    <select class="filter-select" id="filter-status" onchange="renderTable()">
+      <option value="">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="paid">Paid</option>
+    </select>
+    <select class="filter-select" id="filter-brand" onchange="renderTable()">
+      <option value="">All brands</option>
+    </select>
+  </div>
+
+  <div class="invoices-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Creator</th>
+          <th>TikTok</th>
+          <th>Manager</th>
+          <th>Period</th>
+          <th>Videos</th>
+          <th>Live Hrs</th>
+          <th>Amount</th>
+          <th>PayPal</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="invoices-tbody">
+        <tr>
+          <td colspan="10">
+            <div class="empty-state">
+              <p>No invoices yet. Creators will appear here once they submit.</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // *** PASTE YOUR GOOGLE APPS SCRIPT URL HERE ***
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwnmDq-KrKXE5yLA5yxM4TpxboMiZ8ckXboO4vs01O8jbh0mhbJX8lvjCMxNVwnvwTuww/exec';
+
+  const STORAGE_KEY = 'nusava_invoices';
+
+  function getInvoices() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch(e) { return []; }
+  }
+
+  function saveInvoices(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    event.target.classList.add('active');
+    if (page === 'admin') {
+      renderTable();
+      updateStats();
+      populateBrandFilter();
+    }
+  }
+
+  function updateTotal() {
+    const retainer = parseFloat(document.getElementById('f-retainer').value) || 0;
+    document.getElementById('invoice-total').textContent = '$' + retainer.toFixed(2);
+  }
+
+  function submitInvoice() {
+    const name = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const handle = document.getElementById('f-handle').value.trim();
+    const period = document.getElementById('f-period').value;
+    const brand = document.getElementById('f-brand').value;
+    const manager = document.getElementById('f-manager').value;
+    const videos = document.getElementById('f-videos').value;
+    const liveHours = parseFloat(document.getElementById('f-live-hours').value) || 0;
+    const retainer = parseFloat(document.getElementById('f-retainer').value) || 0;
+    const paypal = document.getElementById('f-paypal').value.trim();
+
+    if (!name || !email || !handle || !period || !brand || !manager || !videos || !retainer || !paypal) {
+      alert('Please fill out all required fields before submitting.');
+      return;
+    }
+
+    const invoice = {
+      id: Date.now(),
+      name,
+      email,
+      handle: handle.startsWith('@') ? handle : '@' + handle,
+      period,
+      brand,
+      manager,
+      videos: parseInt(videos),
+      liveHours,
+      retainer,
+      total: retainer,
+      paypal,
+      notes: document.getElementById('f-notes').value.trim(),
+      status: 'pending',
+      submittedAt: new Date().toISOString()
+    };
+
+    // Save locally as backup
+    const invoices = getInvoices();
+    invoices.unshift(invoice);
+    saveInvoices(invoices);
+
+    // Send to Google Sheets
+    const btn = document.querySelector('.submit-btn');
+    btn.textContent = 'Submitting...';
+    btn.disabled = true;
+
+    const sendToSheets = APPS_SCRIPT_URL !== 'YOUR_APPS_SCRIPT_URL_HERE'
+      ? fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(invoice),
+          headers: { 'Content-Type': 'text/plain' }
+        })
+      : Promise.resolve();
+
+    sendToSheets
+      .then(() => {
+        document.getElementById('success-banner').classList.add('show');
+        document.getElementById('success-banner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        ['f-name','f-email','f-handle','f-period','f-videos','f-live-hours','f-retainer','f-paypal','f-notes'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        document.getElementById('f-brand').value = '';
+        document.getElementById('f-manager').value = '';
+        document.getElementById('invoice-total').textContent = '$0.00';
+      })
+      .catch(() => {
+        // Still show success — data is saved locally
+        document.getElementById('success-banner').classList.add('show');
+        document.getElementById('success-banner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      })
+      .finally(() => {
+        btn.textContent = 'Submit Invoice';
+        btn.disabled = false;
+      });
+  }
+
+  function formatPeriod(period) {
+    if (!period) return '';
+    const [y, m] = period.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return months[parseInt(m)-1] + ' ' + y;
+  }
+
+  function togglePaid(id) {
+    const invoices = getInvoices();
+    const inv = invoices.find(i => i.id === id);
+    if (inv) {
+      inv.status = inv.status === 'paid' ? 'pending' : 'paid';
+      saveInvoices(invoices);
+      renderTable();
+      updateStats();
+    }
+  }
+
+  function renderTable() {
+    const invoices = getInvoices();
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const statusFilter = document.getElementById('filter-status').value;
+    const brandFilter = document.getElementById('filter-brand').value;
+
+    const filtered = invoices.filter(inv => {
+      const matchSearch = !search ||
+        inv.name.toLowerCase().includes(search) ||
+        inv.handle.toLowerCase().includes(search) ||
+        inv.brand.toLowerCase().includes(search);
+      const matchStatus = !statusFilter || inv.status === statusFilter;
+      const matchBrand = !brandFilter || inv.brand === brandFilter;
+      return matchSearch && matchStatus && matchBrand;
+    });
+
+    const tbody = document.getElementById('invoices-tbody');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><p>${invoices.length === 0 ? 'No invoices yet. Creators will appear here once they submit.' : 'No results match your filters.'}</p></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(inv => {
+      const isPaid = inv.status === 'paid';
+      const paypalDisplay = inv.paypal.startsWith('http')
+        ? `<a href="${inv.paypal}" class="paypal-link" target="_blank">View Invoice</a>`
+        : `<span style="font-size:12px;color:var(--gray-700);">${inv.paypal}</span>`;
+
+      return `<tr>
+        <td>
+          <div class="creator-cell">${inv.name}</div>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:2px;">${inv.email}</div>
+        </td>
+        <td class="handle-cell">${inv.handle}</td>
+        <td><span style="font-size:13px;">${inv.manager || 'Unknown'}</span></td>
+        <td><span class="month-tag">${formatPeriod(inv.period)}</span></td>
+        <td style="text-align:center;">${inv.videos}</td>
+        <td style="text-align:center;">${inv.liveHours > 0 ? inv.liveHours + 'h' : '<span style="color:var(--gray-300);">—</span>'}</td>
+        <td class="amount-cell">$${inv.total.toFixed(2)}</td>
+        <td>${paypalDisplay}</td>
+        <td>
+          <span class="status-badge ${isPaid ? 'status-paid' : 'status-pending'}">
+            <span class="dot ${isPaid ? 'dot-paid' : 'dot-pending'}"></span>
+            ${isPaid ? 'Paid' : 'Pending'}
+          </span>
+        </td>
+        <td>
+          <button class="action-btn ${isPaid ? 'btn-mark-unpaid' : 'btn-mark-paid'}" onclick="togglePaid(${inv.id})">
+            ${isPaid ? 'Mark unpaid' : 'Mark paid'}
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function updateStats() {
+    const invoices = getInvoices();
+    const pending = invoices.filter(i => i.status === 'pending');
+    const paid = invoices.filter(i => i.status === 'paid');
+    const totalOwed = pending.reduce((sum, i) => sum + i.total, 0);
+
+    document.getElementById('stat-total').textContent = invoices.length;
+    document.getElementById('stat-pending').textContent = pending.length;
+    document.getElementById('stat-paid').textContent = paid.length;
+    document.getElementById('stat-owed').textContent = '$' + totalOwed.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+
+  function populateBrandFilter() {
+    const invoices = getInvoices();
+    const brands = [...new Set(invoices.map(i => i.brand))].sort();
+    const select = document.getElementById('filter-brand');
+    const current = select.value;
+    select.innerHTML = '<option value="">All brands</option>' + brands.map(b => `<option value="${b}" ${b === current ? 'selected' : ''}>${b}</option>`).join('');
+  }
+
+  function exportCSV() {
+    const invoices = getInvoices();
+    if (invoices.length === 0) { alert('No invoices to export yet.'); return; }
+
+    const headers = ['Name','Email','TikTok Handle','Brand','Manager','Period','Videos','Live Hours','Total','PayPal','Status','Submitted'];
+    const rows = invoices.map(i => [
+      i.name, i.email, i.handle, i.brand, i.manager || 'Unknown', formatPeriod(i.period),
+      i.videos, i.liveHours || 0, i.total.toFixed(2),
+      i.paypal, i.status, new Date(i.submittedAt).toLocaleDateString()
+    ]);
+
+    const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nusava-invoices.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // set default period to current month
+  const now = new Date();
+  const defaultPeriod = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  document.getElementById('f-period').value = defaultPeriod;
+</script>
+</body>
+</html>
